@@ -278,7 +278,10 @@ def entry_signal(state, mint, coin, hours):
         and coin.top_share() <= max_top
     )
     revival = False
-    if not primary and coin.dipped and real >= 6.0 and len(coin.buyers) >= 20:
+    # A revival must still look organic: a single wallet dominating net bought
+    # volume is a bundled relaunch, not fresh demand, however strong the tape.
+    if (not primary and coin.dipped and real >= 6.0 and len(coin.buyers) >= 20
+            and coin.top_share() <= 0.40):
         buy_vol, sell_vol = coin.recent_vols(state.slot)
         revival = buy_vol >= 2.0 and buy_vol > 2.0 * sell_vol
     if not (primary or revival):
